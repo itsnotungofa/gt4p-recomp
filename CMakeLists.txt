@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(gt4p_recomp VERSION 0.1.0 LANGUAGES CXX)
 include(CTest)
-add_library(recomp STATIC core/recomp/src/recomp.cpp core/recomp/src/lift.cpp core/recomp/src/state.cpp core/recomp/src/cpu.cpp core/recomp/src/kernel.cpp core/recomp/src/timers.cpp core/recomp/src/sif.cpp core/recomp/src/gs_privileged.cpp core/recomp/src/vif.cpp core/recomp/src/dma_chain.cpp core/recomp/src/vif_dma.cpp core/recomp/src/gif_dma.cpp core/recomp/src/disc_image.cpp)
+add_library(recomp STATIC core/recomp/src/recomp.cpp core/recomp/src/lift.cpp core/recomp/src/state.cpp core/recomp/src/cpu.cpp core/recomp/src/kernel.cpp core/recomp/src/timers.cpp core/recomp/src/sif.cpp core/recomp/src/iop_image.cpp core/recomp/src/gs_privileged.cpp core/recomp/src/vif.cpp core/recomp/src/dma_chain.cpp core/recomp/src/vif_dma.cpp core/recomp/src/gif_dma.cpp core/recomp/src/disc_image.cpp)
 target_include_directories(recomp PUBLIC core/recomp/include)
 target_compile_features(recomp PUBLIC cxx_std_20)
 add_executable(elf_probe tools/elf_probe/main.cpp)
