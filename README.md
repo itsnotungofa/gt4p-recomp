@@ -14,17 +14,18 @@ ctest --test-dir build -C Debug --output-on-failure
 
 Tests use synthetic data only. No game or network access is needed to build or test.
 
-## GUI launcher
+## Native launcher
 
-On Windows, run Launch.cmd. On other platforms, run
+`gt4p_launcher` is a compiled desktop application. CMake builds a Windows `.exe`, a macOS `.app`, or a Linux GTK4 executable. No Python runtime is needed by the launcher. On Windows, build and start it with `Launch.cmd`:
 
 ~~~sh
-python tools/launcher/launcher.py
+cmake -S . -B build -DBUILD_TESTING=OFF -DBUILD_GUI_LAUNCHER=ON
+cmake --build build --config Release --target gt4p_launcher
 ~~~
 
-The launcher requires Python 3 with Tcl/Tk support. Select your own 2048-byte-sector PAL ISO and a trusted release manifest. Inspect ISO shows the observed serial and hashes without extracting files. These observations do not authenticate the release. Verify ISO checks the image and listed files against the manifest. Extract writes verified files to build/game_data. Verify ELF checks a separately supplied EE executable against the same manifest. Save paths stores paths in the ignored config/local.json.
+On Linux, install GTK4 development files before configuring. Select your PAL ISO and choose Verify PAL game to check SYSTEM.CNF, the European serial, and whole-image SHA-256 against the included SCES-52438 manifest. Save setup stores the ISO and optional BIOS location in your operating system's user configuration folder. The BIOS path is saved for future runtime integration; this build does not load a BIOS. The app does not boot or play the game yet.
 
-No BIOS or separate IOP files are needed for these operations. Listed IOP modules and overlays are read from the ISO. To investigate startup, enable Experimental boot HLE and Synthetic IOP in the launcher, then select Trace boot. The synthetic peer does not execute IOP code.
+GitHub Actions builds launcher artifacts for Windows, macOS, and Linux. The source archive contains code and manifests only.
 
 ## Local BYOG workflow
 
@@ -61,7 +62,9 @@ python tools/extractor/extract.py trace-elf --elf build/game_data/ee.elf --manif
 
 For an optimized runner, build with `cmake --build build --config Release`. Add
 `--profile-pcs` to the trace command to sample frequently executed guest addresses
-and register values. Keep detailed traces local.
+and register values. `--pad-buttons fff7` holds Start in the synthetic controller;
+the 16-bit mask is active-low, and `ffff` means all buttons released. Keep detailed
+traces local.
 
 The wrapper verifies the ELF and each catalog file against the manifest before starting the runner. With --iso it also checks the boot identity, and the runner hashes the opened ISO before enabling read-only sector access and experimental CDVD initialization. Hashing the entire ISO takes time. A Release build is recommended. Adjust the runner path for your build generator. The launcher can locate the runner or ask for its path.
 
@@ -69,7 +72,7 @@ The interpreter stops on unsupported instructions, memory accesses or services. 
 
 The trace is an investigative interpreter. The static C++ emitter remains limited to straight-line ADDIU. See docs/boot-status.md for the current checkpoint.
 
-For local configuration, copy config/example.json to config/local.json, set paths.iso and paths.manifest, then run
+For local configuration, copy config/example.json to config/local.json, set paths.iso and paths.manifest, and optionally set paths.bios to a local BIOS file or folder. Then run
 
 ~~~sh
 python tools/extractor/extract.py from-config --config config/local.json

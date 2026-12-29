@@ -3,6 +3,7 @@
 /out/
 /.local/
 /config/local.json
+/launcher.json
 /manifests/pal/local*.json
 __pycache__/
 *.pyc

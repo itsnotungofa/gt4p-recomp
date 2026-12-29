@@ -1,21 +1,19 @@
 @echo off
 setlocal
-where py >nul 2>nul
-if errorlevel 1 goto try_python
-py -3 -c "import tkinter" >nul 2>nul
-if errorlevel 1 goto try_python
-py -3 -B "%~dp0tools\launcher\launcher.py"
-if errorlevel 1 pause
-exit /b
-:try_python
-python -c "import tkinter" >nul 2>nul
-if errorlevel 1 goto missing
-python -B "%~dp0tools\launcher\launcher.py"
-if errorlevel 1 pause
-exit /b
-:missing
-echo Python 3 with Tkinter is required to run the launcher.
-echo Install Python with Tcl/Tk support, then run Launch.cmd again.
+pushd "%~dp0"
+if exist "build\Release\gt4p_launcher.exe" goto release
+if exist "build\gt4p_launcher.exe" goto single_config
+echo The native launcher is not built yet.
+echo Build it with: cmake -S . -B build ^&^& cmake --build build --config Release --target gt4p_launcher
 pause
+popd
 exit /b 1
+:release
+start "" "build\Release\gt4p_launcher.exe"
+popd
+exit /b 0
+:single_config
+start "" "build\gt4p_launcher.exe"
+popd
+exit /b 0
 
